@@ -125,9 +125,7 @@ result["firewall_subnet"] = str(firewall_subnet)
 public_hosts = usable_aws_hosts(public_subnet)
 
 # Reserve one public ENI IP per node, skipping AWS-reserved addresses.
-result["public_nodes_ip"] = json.dumps(
-    [str(host) for host in public_hosts[: len(node_addresses)]]
-)
+result["public_nodes_ip"] = json.dumps([str(host) for host in public_hosts[: len(node_addresses)]])
 
 # Pick a public-subnet IP that does not collide with public node ENIs.
 # Seeded by the node addresses so the choice is stable across plans: an
