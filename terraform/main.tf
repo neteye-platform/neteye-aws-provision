@@ -99,7 +99,9 @@ resource "aws_instance" "node" {
   iam_instance_profile   = aws_iam_instance_profile.ssm.name
   security_groups = [aws_security_group.main.id]
 
-  user_data = templatefile("${path.module}/helpers/userdata.sh.tpl", {
+  # Gzipped: with 24 nodes the rendered script exceeds the 16 KB EC2 user_data
+  # limit. cloud-init detects and decompresses gzip user data.
+  user_data_base64 = base64gzip(templatefile("${path.module}/helpers/userdata.sh.tpl", {
     hostname = local.all_nodes[count.index]["hostname_ext"],
     DNF0             = var.neteye_version
     private_key      = tls_private_key.vm[count.index].private_key_openssh
@@ -121,7 +123,7 @@ resource "aws_instance" "node" {
     rke2_pod_cidr        = var.rke2_pod_cidr
     rke2_svc_cidr        = var.rke2_svc_cidr
     rke2_service_loadbalancer_cidr = var.rke2_service_loadbalancer_cidr
-  })
+  }))
 
 
   metadata_options {
