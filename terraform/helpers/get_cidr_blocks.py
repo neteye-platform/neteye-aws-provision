@@ -129,12 +129,17 @@ result["public_nodes_ip"] = json.dumps(
     [str(host) for host in public_hosts[: len(node_addresses)]]
 )
 
-# Get a random public-subnet IP that does not collide with public node ENIs.
+# Pick a public-subnet IP that does not collide with public node ENIs.
+# Seeded by the node addresses so the choice is stable across plans: an
+# unseeded choice changes on every plan, replacing the NLB target attachments
+# and the user_data of every instance.
 public_node_ips = set(json.loads(result["public_nodes_ip"]))
 cluster_hosts = [str(host) for host in public_hosts if str(host) not in public_node_ips]
 if not cluster_hosts:
     fail(f"No available cluster IP left in {public_subnet}")
 
-result["cluster_ip"] = random.choice(cluster_hosts)
+result["cluster_ip"] = random.Random(",".join(map(str, node_addresses))).choice(
+    cluster_hosts
+)
 
 print(json.dumps(result))
